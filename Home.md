@@ -1,1 +1,1 @@
-Welcome to the kb wiki!
+Welcome to the kb wiki! See the sidebar for the documentation that we have.
