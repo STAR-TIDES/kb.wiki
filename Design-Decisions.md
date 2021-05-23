@@ -1,11 +1,6 @@
-This page is a curated list of design decisions
-
-# Frontend
-
-# Backend
+# Backend Design Decisions
 ## Routes
 ## Controllers
-* [Base Controllers](#)
 ## Actions
 ## Interfaces
 ## Models
