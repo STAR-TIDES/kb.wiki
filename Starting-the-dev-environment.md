@@ -1,4 +1,4 @@
-Make sure you have `docker and docker-compose` [installed](https://docs.docker.com/compose/).  Then clone this repository, and from its root run the following command:
+Make sure you have `docker` and `docker-compose` [installed](https://docs.docker.com/compose/).  Then clone this repository, and from its root run the following command:
  
 ```bash
 $ docker-compose build
