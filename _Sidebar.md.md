@@ -15,4 +15,7 @@ Don't see what you need? Open an issue with the content you'd like to see in the
 * [Backend Design Patterns](#)
 * [Infrastructure Design Patterns](#)
 
+## Glossary
+* [Wiki Glossary](https://github.com/STAR-TIDES/kb/wiki/Glossary)
+
 
