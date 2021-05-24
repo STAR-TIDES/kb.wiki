@@ -51,40 +51,85 @@ Every controller method needs to implement the `process_request` method because 
 ## Actions
 Actions are self contained pieces of business logic. Say for example: getting a user, logging a user in, retrieving a guide, etc. Actions are controller agnostic because they represent business logic. Lots of controllers may need to share the same business logic, and therefore should be callable without any context from the controller other than what's explicitly required to do the action. Actions can be called by controllers, or from other actions. Below is an example of an action. It follows the same principles as the base controller / child controller, but instead of `process_request`, the method is named `run`.
 
-An action can call other actions of interfaces to interact with the database. Interfaces are defined in the next section. Below is an example of an action.
+An action can call other actions of interfaces to interact with the database. Interfaces are defined in the next section. Below is an example of an action. We're not using the LoginUserAction 
 
 ```py 
-class CreateUserAction(Action):
-    ''' Action to create a user
+class LoginUserAction(Action):
+    ''' Action to log in a user.
+
+    This class logs a user in. Either a username and password or a google sign
+    in token must be provided.
 
     Args:
-        first_name: string. First name of the user.
-        last_name: string. Last name of the user.
-        email: string. Email of the user.
-        password: string. Password of the user.
+        username: string or None. Currently the provided email
+        password: string or None. The provided password
+        token: string or None. A google sign in token used for verification.
 
     Returns:
-        A dictionary of the created user
+        A signed JWT
 
     Raises:
-        None
-
+        UserNotFoundError: When provided with basic auth (email + password)
+            no user with {email} was found.
     '''
-    def __init__(self, first_name, last_name, email, password):
-        self.first_name = first_name
-        self.last_name = last_name
-        self.email = email
+    def __init__(self, username=None, password=None, token=None):
+        self.username = username
         self.password = password
+        self.token = token
 
-    def run(self):
-        salt = bcrypt.gensalt()
-        self.password = self.password.encode('utf-8')
-        pw_hash = bcrypt.hashpw(self.password, salt)
-        user = UserInterface.create_user(
-            self.first_name,
-            self.last_name,
-            self.email,
-            pw_hash
-        )
-        return user
+    def run(self) -> (str, str):
+        if self.username and self.password:
+
+            password = self.password.encode('utf-8')
+            user = UserModel.objects(email=self.username).first()
+
+            if user is None:
+                # TODO create a custom exception and raise it
+                print(f'{self.__class__.__name__} User not found')
+
+            if bcrypt.checkpw(password, user.password):
+                # TODO create refresh token
+                return create_jwt(user.email), ''
+            # TODO create a custom exception and raise it
+            print(f'{self.__class__.__name__} Password not a match')
+        elif self.token:
+            idinfo = id_token.verify_oauth2_token(
+                self.token,
+                requests.Request(),
+                current_app.config['CLIENT_ID']
+            )
+            email = idinfo.get('email')
+
+            if email is None:
+                # TODO create a custom exception and raise it
+                print(f'{self.__class__.__name__} No email in claims: {email}')
+                # TODO: Remove return here in favor of a raised exception
+                return '', ''
+
+            user = UserModel.objects(email=email).first()
+
+            if user is None:
+                print(f'{self.__class__.__name__} '
+                      f'No account associated with email in claims: '
+                      f'{email}\nCreating user'
+                )
+
+                first_name = idinfo.get('given_name')
+                last_name =  idinfo.get('family_name')
+                password = gen_rand_n_str(32)
+                CreateUserAction(
+                    first_name,
+                    last_name,
+                    email,
+                    password
+                ).execute()
+
+                user = UserModel.objects(email=email).first()
+                if user is None:
+                    # TODO create a custom exception and raise it
+                    print('User failed to create')
+
+            return create_jwt(user.email), ''
 ```
+
+This action is actually an anti-pattern because it doesn't call out to an interface to interact with the database. That will be corrected soon.
