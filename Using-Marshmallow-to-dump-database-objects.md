@@ -28,3 +28,6 @@ Its main benefits are:
 Marshmallow allows for a clean separation between the representation of the object in the database
 and the actual object in the database. The dictionary returned is mutable, but the changes will not
 be reflected in the persistent database. 
+
+I think that Marshmallow is the best choice here because it gives us powerful customization without
+requiring us to implement anything other than a basic schema class and models, which we already need.
