@@ -12,7 +12,7 @@ Don't see what you need? Open an issue with the content you'd like to see in the
 
 ## Development Patterns
 * [Frontend Design Patterns](#)
-* [Backend Design Patterns](https://github.com/STAR-TIDES/kb/wiki/Backend-Design-Patterns)
+* [Backend Design Patterns](Backend-Design-Patterns.md)
 * [Infrastructure Design Patterns](#)
 
 ## Glossary
